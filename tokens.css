@@ -17,6 +17,14 @@
   --rb-radius: 21px;
   --rb-font: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+/* Older browsers without light-dark() (Safari before 17.5, iOS 16): plain values per mode instead. */
+@supports not (color: light-dark(#000, #fff)) {
+  body { --rb-bg:#f4f1ea; --rb-surface:#ffffff; --rb-surface2:#ebe6dc; --rb-ink:#1f2a24; --rb-muted:#56625b; --rb-line:#ddd6c9; --rb-primary:#3d6b54; --rb-on-primary:#ffffff; --rb-accent:#e9a27a; --rb-urgent:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    body:not([data-rb-mode="light"]) { --rb-bg:#121815; --rb-surface:#1b231f; --rb-surface2:#243029; --rb-ink:#edf2ee; --rb-muted:#a7b4ac; --rb-line:#2e3a33; --rb-primary:#8cc4a5; --rb-on-primary:#10231a; --rb-accent:#f0b08c; --rb-urgent:#f5a097; }
+  }
+  body[data-rb-mode="dark"] { --rb-bg:#121815; --rb-surface:#1b231f; --rb-surface2:#243029; --rb-ink:#edf2ee; --rb-muted:#a7b4ac; --rb-line:#2e3a33; --rb-primary:#8cc4a5; --rb-on-primary:#10231a; --rb-accent:#f0b08c; --rb-urgent:#f5a097; }
+}
 /* The page's own pick lives on <body>, never on <html> (the claude.ai viewer owns <html>). */
 body[data-rb-mode="light"] { color-scheme: light; }
 body[data-rb-mode="dark"]  { color-scheme: dark; }

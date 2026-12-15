@@ -25,6 +25,14 @@
   --rb-radius: 21px;
   --rb-font: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+/* Older browsers without light-dark() (Safari before 17.5, iOS 16): plain values per mode instead. */
+@supports not (color: light-dark(#000, #fff)) {
+  body { --rb-bg:#f4f1ea; --rb-surface:#ffffff; --rb-surface2:#ebe6dc; --rb-ink:#1f2a24; --rb-muted:#56625b; --rb-line:#ddd6c9; --rb-primary:#3d6b54; --rb-on-primary:#ffffff; --rb-accent:#e9a27a; --rb-urgent:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    body:not([data-rb-mode="light"]) { --rb-bg:#121815; --rb-surface:#1b231f; --rb-surface2:#243029; --rb-ink:#edf2ee; --rb-muted:#a7b4ac; --rb-line:#2e3a33; --rb-primary:#8cc4a5; --rb-on-primary:#10231a; --rb-accent:#f0b08c; --rb-urgent:#f5a097; }
+  }
+  body[data-rb-mode="dark"] { --rb-bg:#121815; --rb-surface:#1b231f; --rb-surface2:#243029; --rb-ink:#edf2ee; --rb-muted:#a7b4ac; --rb-line:#2e3a33; --rb-primary:#8cc4a5; --rb-on-primary:#10231a; --rb-accent:#f0b08c; --rb-urgent:#f5a097; }
+}
 /* The page's own pick lives on <body>, never on <html> (the claude.ai viewer owns <html>). */
 body[data-rb-mode="light"] { color-scheme: light; }
 body[data-rb-mode="dark"]  { color-scheme: dark; }
@@ -69,8 +77,16 @@ body { background: var(--rb-bg); color: var(--rb-ink); font-family: var(--rb-fon
     const K = b.dataset.rbKey || "rb-mode";
     const mq = () => { try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch (x) { return false; } };
     const cs = () => getComputedStyle(document.documentElement).colorScheme.trim();
-    const dark = () => b.dataset.rbMode ? b.dataset.rbMode === "dark"
-      : cs().startsWith("dark") || (cs() !== "light" && mq());
+    // Host's color-scheme on <html>: "dark" or "only dark" means dark, "light"/"only light" means light,
+    // anything with both (or none) falls back to the device setting.
+    const ld = window.CSS && CSS.supports && CSS.supports("color", "light-dark(#000, #fff)");
+    const dark = () => {
+      if (b.dataset.rbMode) return b.dataset.rbMode === "dark";
+      // Without light-dark() the colors follow the device only, so the label does too.
+      if (!ld) return mq();
+      const s = cs(), d = /\bdark\b/.test(s), l = /\blight\b/.test(s);
+      return d && !l ? true : l && !d ? false : mq();
+    };
     const lab = () => {
       const d = dark();
       for (const t of togs) {

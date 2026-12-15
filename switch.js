@@ -9,8 +9,16 @@
     const K = b.dataset.rbKey || "rb-mode";
     const mq = () => { try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch (x) { return false; } };
     const cs = () => getComputedStyle(document.documentElement).colorScheme.trim();
-    const dark = () => b.dataset.rbMode ? b.dataset.rbMode === "dark"
-      : cs().startsWith("dark") || (cs() !== "light" && mq());
+    // Host's color-scheme on <html>: "dark" or "only dark" means dark, "light"/"only light" means light,
+    // anything with both (or none) falls back to the device setting.
+    const ld = window.CSS && CSS.supports && CSS.supports("color", "light-dark(#000, #fff)");
+    const dark = () => {
+      if (b.dataset.rbMode) return b.dataset.rbMode === "dark";
+      // Without light-dark() the colors follow the device only, so the label does too.
+      if (!ld) return mq();
+      const s = cs(), d = /\bdark\b/.test(s), l = /\blight\b/.test(s);
+      return d && !l ? true : l && !d ? false : mq();
+    };
     const lab = () => {
       const d = dark();
       for (const t of togs) {

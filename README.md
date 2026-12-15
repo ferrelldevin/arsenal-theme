@@ -14,18 +14,18 @@ No project code lives here. Components for real apps live in the private `arsena
 
 ## Use it on a page
 
-Two lines once the repo is public (served free by jsDelivr from GitHub):
+Once the repo is public, jsDelivr serves it free from GitHub. `@main` follows the latest; swap in a tag such as `@v1.0.0` once one exists to pin a version:
 
 ```html
 <!-- first thing in <head> -->
 <meta name="darkreader-lock">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ferrelldevin/arsenal-theme@v1/tokens.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ferrelldevin/arsenal-theme@main/tokens.css">
 
 <!-- the button, anywhere -->
 <button class="rb-toggle" data-rb-toggle type="button">Dark mode</button>
 
 <!-- end of <body> -->
-<script src="https://cdn.jsdelivr.net/gh/ferrelldevin/arsenal-theme@v1/switch.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ferrelldevin/arsenal-theme@main/switch.js"></script>
 ```
 
 If a page can't load outside files, paste `tokens.css` into a `<style>` and `switch.js` into a `<script>` instead. `test/inlined.html` is a ready example.
@@ -43,18 +43,21 @@ Each project keeps its own look. Override the variables after `tokens.css`:
 ## Rules (why it's built this way)
 - The claude.ai viewer owns `<html>` and re-sets its theme after every change, so the page's own pick lives in `data-rb-mode` on `<body>`. Never write `data-theme`, a class or a style on `<html>`.
 - `darkreader-lock` stops the Dark Reader extension from overriding the page's own switch.
-- No pick yet: follows the viewer and the phone setting. The pick is saved when storage is allowed.
+- No pick yet: follows the viewer (`color-scheme` on `<html>`) and otherwise the phone setting.
+- Older browsers without `light-dark()` (iOS 16) get plain fallback colors, so the switch still works there. The pick is saved when storage is allowed.
 - Button is a real `<button>`, 44px tall at least, label says what it switches to, with an aria-label.
 
-## Test it (Git Bash or PowerShell, from this folder)
+## Test it
+
+The click test currently runs in Claude's Linux sandbox (it loads Chromium from `/tmp/pwtest`, because the normal Playwright browser download is blocked there):
 
 ```bash
-npm i --prefix /tmp/pwtest playwright @sparticuz/chromium   # one time, Linux sandbox
+npm i --prefix /tmp/pwtest playwright @sparticuz/chromium   # one time
 node test/build-inlined.mjs
 node test/toggle-check.mjs test/inlined.html dark  "#tog"
 node test/toggle-check.mjs test/inlined.html light "#tog"
 ```
-Both must print `fails=0` (4 PASS lines each: phone 390 and desktop 1280, OS light and dark). On Windows, swap `@sparticuz/chromium` for a normal `npx playwright install chromium` and edit the launch line.
+Both must print `fails=0` (4 PASS lines each: phone 390 and desktop 1280, OS light and dark). Running it on your own PC needs a small change to the launch line first; ask Claude when you want that.
 
 Last run: Dec 15, 2026, 8 of 8 PASS. The known-bad control (`negative-control.html` in Devin's notes) fails 4 of 4, so the test catches a broken switch.
 
