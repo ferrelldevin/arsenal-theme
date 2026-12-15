@@ -10,14 +10,14 @@
     const mq = () => { try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch (x) { return false; } };
     const cs = () => getComputedStyle(document.documentElement).colorScheme.trim();
     // Host's color-scheme on <html>: "dark" or "only dark" means dark, "light"/"only light" means light,
-    // anything with both (or none) falls back to the device setting.
+    // both ("light dark") follows the device; "normal" or none shows light, like light-dark() does.
     const ld = window.CSS && CSS.supports && CSS.supports("color", "light-dark(#000, #fff)");
     const dark = () => {
       if (b.dataset.rbMode) return b.dataset.rbMode === "dark";
       // Without light-dark() the colors follow the device only, so the label does too.
       if (!ld) return mq();
       const s = cs(), d = /\bdark\b/.test(s), l = /\blight\b/.test(s);
-      return d && !l ? true : l && !d ? false : mq();
+      return d && !l ? true : l && !d ? false : d && l ? mq() : false; // "normal" or unset shows light
     };
     const lab = () => {
       const d = dark();
@@ -28,7 +28,7 @@
     };
     try { const s = localStorage.getItem(K); if (s === "light" || s === "dark") b.dataset.rbMode = s; } catch (x) {}
     lab();
-    new MutationObserver(lab).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+    new MutationObserver(lab).observe(document.documentElement, { attributes: true });
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", lab); } catch (x) {}
     for (const t of togs) t.addEventListener("click", () => {
       b.dataset.rbMode = dark() ? "light" : "dark";

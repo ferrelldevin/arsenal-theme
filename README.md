@@ -31,10 +31,15 @@ Once the repo is public, jsDelivr serves it free from GitHub. `@main` follows th
 If a page can't load outside files, paste `tokens.css` into a `<style>` and `switch.js` into a `<script>` instead. `test/inlined.html` is a ready example.
 
 ### Your own look
-Each project keeps its own look. Override the variables after `tokens.css`:
+Each project keeps its own look. Override the variables on `body`, after `tokens.css`. A color needs its light and dark value twice: once for current browsers, once for older iPhones (iOS 16) that lack `light-dark()`:
 
 ```css
-:root { --rb-primary: light-dark(#7a3d6b, #d9a5c9); --rb-font: "Inter", system-ui, sans-serif; }
+body { --rb-primary: light-dark(#7a3d6b, #d9a5c9); --rb-font: "Inter", system-ui, sans-serif; }
+@supports not (color: light-dark(#000, #fff)) {
+  body { --rb-primary: #7a3d6b; }
+  @media (prefers-color-scheme: dark) { body:not([data-rb-mode="light"]) { --rb-primary: #d9a5c9; } }
+  body[data-rb-mode="dark"] { --rb-primary: #d9a5c9; }
+}
 ```
 
 ### Keep a page's pick separate
@@ -57,7 +62,7 @@ node test/build-inlined.mjs
 node test/toggle-check.mjs test/inlined.html dark  "#tog"
 node test/toggle-check.mjs test/inlined.html light "#tog"
 ```
-Both must print `fails=0` (4 PASS lines each: phone 390 and desktop 1280, OS light and dark). Running it on your own PC needs a small change to the launch line first; ask Claude when you want that.
+Then `node test/edge-check.mjs` covers the edge cases (a viewer set to `normal`, older iPhones, the override example above). All must print `fails=0` (4 PASS lines each: phone 390 and desktop 1280, OS light and dark). Running it on your own PC needs a small change to the launch line first; ask Claude when you want that.
 
 Last run: Dec 15, 2026, 8 of 8 PASS. The known-bad control (`negative-control.html` in Devin's notes) fails 4 of 4, so the test catches a broken switch.
 
