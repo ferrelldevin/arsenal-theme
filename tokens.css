@@ -1,0 +1,34 @@
+/* arsenal-theme: shared colors for single-file pages.
+   Default look: "oat and sage" (TeleTummy studio picks, Dec 14 2026).
+   A page keeps its own look by overriding these variables after this file.
+   Colors use light-dark(), so they follow whatever color-scheme the element sits under. */
+:root {
+  color-scheme: light dark;
+  --rb-bg:       light-dark(#f4f1ea, #121815);
+  --rb-surface:  light-dark(#ffffff, #1b231f);
+  --rb-surface2: light-dark(#ebe6dc, #243029);
+  --rb-ink:      light-dark(#1f2a24, #edf2ee);
+  --rb-muted:    light-dark(#56625b, #a7b4ac);
+  --rb-line:     light-dark(#ddd6c9, #2e3a33);
+  --rb-primary:  light-dark(#3d6b54, #8cc4a5);
+  --rb-on-primary: light-dark(#ffffff, #10231a);
+  --rb-accent:   light-dark(#e9a27a, #f0b08c);
+  --rb-urgent:   light-dark(#b42318, #f5a097);
+  --rb-radius: 21px;
+  --rb-font: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* The page's own pick lives on <body>, never on <html> (the claude.ai viewer owns <html>). */
+body[data-rb-mode="light"] { color-scheme: light; }
+body[data-rb-mode="dark"]  { color-scheme: dark; }
+body { background: var(--rb-bg); color: var(--rb-ink); font-family: var(--rb-font); }
+
+/* The switch button. 44px minimum touch target. */
+.rb-toggle {
+  min-height: 44px; min-width: 44px; padding: 0 16px;
+  border: 1px solid var(--rb-line); border-radius: 999px;
+  background: var(--rb-surface); color: var(--rb-ink);
+  font: 600 15px/1 var(--rb-font); cursor: pointer;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+.rb-toggle:hover { background: var(--rb-surface2); }
+.rb-toggle:focus-visible { outline: 3px solid var(--rb-primary); outline-offset: 2px; }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="darkreader-lock">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arsenal-theme demo</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  .card { background: var(--rb-surface); border: 1px solid var(--rb-line); border-radius: var(--rb-radius); padding: 16px; margin-top: 16px; }
+  .muted { color: var(--rb-muted); }
+  .primary { background: var(--rb-primary); color: var(--rb-on-primary); border: 0; border-radius: 999px; min-height: 44px; padding: 0 18px; font: 700 15px var(--rb-font); }
+  h1 { font-size: 28px; margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>arsenal-theme</h1><button class="rb-toggle" data-rb-toggle id="tog" type="button">Dark mode</button></header>
+  <div class="card"><p>Shared colors and a tested light/dark switch for single-file pages.</p>
+    <p class="muted">Muted text sits here.</p>
+    <button class="primary" type="button">Primary action</button></div>
+</main>
+<script src="switch.js"></script>
+</body>
+</html>

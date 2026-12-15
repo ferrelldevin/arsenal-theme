@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="darkreader-lock">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arsenal-theme demo</title>
+<style>
+/* arsenal-theme: shared colors for single-file pages.
+   Default look: "oat and sage" (TeleTummy studio picks, Dec 14 2026).
+   A page keeps its own look by overriding these variables after this file.
+   Colors use light-dark(), so they follow whatever color-scheme the element sits under. */
+:root {
+  color-scheme: light dark;
+  --rb-bg:       light-dark(#f4f1ea, #121815);
+  --rb-surface:  light-dark(#ffffff, #1b231f);
+  --rb-surface2: light-dark(#ebe6dc, #243029);
+  --rb-ink:      light-dark(#1f2a24, #edf2ee);
+  --rb-muted:    light-dark(#56625b, #a7b4ac);
+  --rb-line:     light-dark(#ddd6c9, #2e3a33);
+  --rb-primary:  light-dark(#3d6b54, #8cc4a5);
+  --rb-on-primary: light-dark(#ffffff, #10231a);
+  --rb-accent:   light-dark(#e9a27a, #f0b08c);
+  --rb-urgent:   light-dark(#b42318, #f5a097);
+  --rb-radius: 21px;
+  --rb-font: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* The page's own pick lives on <body>, never on <html> (the claude.ai viewer owns <html>). */
+body[data-rb-mode="light"] { color-scheme: light; }
+body[data-rb-mode="dark"]  { color-scheme: dark; }
+body { background: var(--rb-bg); color: var(--rb-ink); font-family: var(--rb-font); }
+
+/* The switch button. 44px minimum touch target. */
+.rb-toggle {
+  min-height: 44px; min-width: 44px; padding: 0 16px;
+  border: 1px solid var(--rb-line); border-radius: 999px;
+  background: var(--rb-surface); color: var(--rb-ink);
+  font: 600 15px/1 var(--rb-font); cursor: pointer;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+.rb-toggle:hover { background: var(--rb-surface2); }
+.rb-toggle:focus-visible { outline: 3px solid var(--rb-primary); outline-offset: 2px; }
+</style>
+<style>
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  .card { background: var(--rb-surface); border: 1px solid var(--rb-line); border-radius: var(--rb-radius); padding: 16px; margin-top: 16px; }
+  .muted { color: var(--rb-muted); }
+  .primary { background: var(--rb-primary); color: var(--rb-on-primary); border: 0; border-radius: 999px; min-height: 44px; padding: 0 18px; font: 700 15px var(--rb-font); }
+  h1 { font-size: 28px; margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>arsenal-theme</h1><button class="rb-toggle" data-rb-toggle id="tog" type="button">Dark mode</button></header>
+  <div class="card"><p>Shared colors and a tested light/dark switch for single-file pages.</p>
+    <p class="muted">Muted text sits here.</p>
+    <button class="primary" type="button">Primary action</button></div>
+</main>
+<script>
+/* arsenal-theme light/dark switch. Same logic as the tested snippet (notes/shared/theme-toggle.md, Dec 15 2026).
+   Use: <button class="rb-toggle" data-rb-toggle type="button">Dark mode</button>
+   Optional: <body data-rb-key="my-page-mode"> to keep this page's pick separate. Default key "rb-mode".
+   Load at the end of <body>, or with defer. */
+(() => {
+  const start = () => {
+    const b = document.body;
+    const togs = [...document.querySelectorAll("[data-rb-toggle]")];
+    const K = b.dataset.rbKey || "rb-mode";
+    const mq = () => { try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch (x) { return false; } };
+    const cs = () => getComputedStyle(document.documentElement).colorScheme.trim();
+    const dark = () => b.dataset.rbMode ? b.dataset.rbMode === "dark"
+      : cs().startsWith("dark") || (cs() !== "light" && mq());
+    const lab = () => {
+      const d = dark();
+      for (const t of togs) {
+        t.textContent = d ? "Light mode" : "Dark mode";
+        t.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
+      }
+    };
+    try { const s = localStorage.getItem(K); if (s === "light" || s === "dark") b.dataset.rbMode = s; } catch (x) {}
+    lab();
+    new MutationObserver(lab).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", lab); } catch (x) {}
+    for (const t of togs) t.addEventListener("click", () => {
+      b.dataset.rbMode = dark() ? "light" : "dark";
+      try { localStorage.setItem(K, b.dataset.rbMode); } catch (x) {}
+      lab();
+    });
+  };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, { once: true });
+})();
+</script>
+</body>
+</html>
